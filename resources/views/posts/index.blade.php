@@ -9,4 +9,10 @@
             </a>
         @endforeach
     </div>
+
+    {{-- Pagination --}}
+    {{-- <div class="px-8 mt-8">
+        {{ $posts->links() }}
+    </div> --}}
+
 </x-layout>

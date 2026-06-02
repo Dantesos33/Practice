@@ -10,9 +10,16 @@ class PostController extends Controller
     /**
      * Display all posts.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $posts = Post::all();
+        // $posts = Post::paginate(4); // Paginate with 4 posts per page
+        $search = $request['search'] ?? '';
+        if ($search != null) {
+            $posts = Post::where('title', 'like', "%{$search}%")->orwhere('content', 'like', "%{$search}%")->get();
+        } else {
+            $posts = Post::all();
+        }
+
         return view('posts.index', compact('posts'));
     }
 
