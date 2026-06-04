@@ -8,6 +8,7 @@ Route::view('/', 'welcome')->name('home');
 Route::view('/contact', 'contact')->name('contact');
 
 Route::resource('posts', PostController::class)->middleware('auth');
+Route::get('/search', [PostController::class, 'search'])->name('posts.search')->middleware('auth');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('show.register');

@@ -4,21 +4,32 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Storage;
 
 class PostController extends Controller
 {
+
+    public function search(Request $request)
+    {
+        $search = $request->validate([
+            'search' => 'nullable|string|max:255',
+        ])['search'] ?? null;
+        if ($search != null) {
+            $posts = Post::where('title', 'like', "%{$search}%")->orwhere('content', 'like', "%{$search}%")->get();
+        } else {
+            return redirect()->route('posts.index');
+        }
+
+        return view('posts.search', compact('posts'));
+    }
+
     /**
      * Display all posts.
      */
     public function index(Request $request)
     {
-        // $posts = Post::paginate(4); // Paginate with 4 posts per page
-        $search = $request['search'] ?? '';
-        if ($search != null) {
-            $posts = Post::where('title', 'like', "%{$search}%")->orwhere('content', 'like', "%{$search}%")->get();
-        } else {
-            $posts = Post::all();
-        }
+        // $posts = Post::paginate(9); // Paginate with 9 posts per page
+        $posts = Post::all();
 
         return view('posts.index', compact('posts'));
     }
@@ -36,7 +47,19 @@ class PostController extends Controller
      */
     public function store(Request $request)
     {
-        $post = Post::create($request->all());
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'required|string',
+            'image' => 'required|mimes:png,jpg,jpeg|max:3000',
+        ]);
+
+        $path = $request->file('image')->store('uploads', 'public');
+
+        $post = Post::create([
+            'title' => $validated['title'],
+            'content' => $validated['content'],
+            'image' => $path,
+        ]);
         return redirect()->route('posts.show', $post);
     }
 
@@ -61,7 +84,27 @@ class PostController extends Controller
      */
     public function update(Request $request, Post $post)
     {
-        $post->update($request->all());
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'required|string',
+            'image' => 'nullable|image|mimes:png,jpg,jpeg|max:3000',
+        ]);
+
+        $post->title = $validated['title'];
+        $post->content = $validated['content'];
+
+        if ($request->hasFile('image')) {
+
+            if ($post->image && Storage::disk('public')->exists($post->image)) {
+                Storage::disk('public')->delete($post->image);
+            }
+
+            $path = $request->file('image')->store('uploads', 'public');
+            $post->image = $path;
+        }
+
+        $post->save();
         return redirect()->route('posts.show', $post);
     }
 
@@ -70,6 +113,10 @@ class PostController extends Controller
      */
     public function destroy(Post $post)
     {
+        if ($post->image && Storage::disk('public')->exists($post->image)) {
+            Storage::disk('public')->delete($post->image);
+        }
+
         $post->delete();
         return redirect()->route('posts.index');
     }

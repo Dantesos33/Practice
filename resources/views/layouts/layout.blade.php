@@ -25,7 +25,7 @@
 
             {{-- Search Bar --}}
             <div class="w-full max-w-md mx-auto p-4 hidden md:block sm:max-w-xl md:max-w-2xl overflow-hidden">
-                <form action="#" method="GET"
+                <form action="{{ route('posts.search') }}" method="GET"
                     class="relative flex items-center w-full h-12 rounded-lg focus-within:shadow-md bg-white border border-gray-300 overflow-hidden transition-all duration-300">
                     @csrf
                     <!-- Search Icon (Left) -->
@@ -41,7 +41,7 @@
                     <input
                         class="peer h-full w-full outline-none text-sm text-gray-700 pr-2 bg-transparent placeholder-gray-400"
                         type="text" id="search" name="search" placeholder="Search products or articles..."
-                        value="{{ request('search') }}" required />
+                        value="{{ request('search') }}" />
 
                     <!-- Action Button (Right) -->
                     <button type="submit"
